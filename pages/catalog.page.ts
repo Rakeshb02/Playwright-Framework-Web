@@ -68,17 +68,18 @@ export class CatalogPage extends BasePage {
         await this.fill(this.productQuantityInput, quantity, 'Product Quantity');
       }
       await this.click(this.addToWishlistButton, 'Add to wishlist button');
-      await this.notificationBar.waitFor({ state: 'visible' });
+      await this.waitForElementState(this.notificationBar, 'visible');
     });
   }
 
   async addProductToWishlistByName(
     productName: string,
-    dismissNotification = false
+    dismissNotification = false,
+    quantity?: string
   ): Promise<void> {
     await test.step(`Add product "${productName}" to wishlist`, async () => {
       await this.openProductByName(productName);
-      await this.addToWishlist();
+      await this.addToWishlist(quantity);
       if (dismissNotification) {
         await this.dismissNotification();
       }
@@ -89,16 +90,16 @@ export class CatalogPage extends BasePage {
     if (await this.isElementVisible(this.notificationCloseButton)) {
       await this.click(this.notificationCloseButton, 'Close notification bar');
     }
-    await this.notificationBar.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+    await this.waitForElementState(this.notificationBar, 'hidden', 5000).catch(() => {});
   }
 
   async clickNotificationWishlistLink(): Promise<void> {
-    await this.notificationBar.waitFor({ state: 'visible' });
+    await this.waitForElementState(this.notificationBar, 'visible');
     await this.click(this.notificationWishlistLink, 'Notification wishlist link');
   }
 
   async getNotificationText(): Promise<string> {
-    await this.notificationBar.waitFor({ state: 'visible' });
+    await this.waitForElementState(this.notificationBar, 'visible');
     return await this.getElementText(this.notificationBar);
   }
 
@@ -114,5 +115,9 @@ export class CatalogPage extends BasePage {
 
   getNotificationBarLocator(): Locator {
     return this.notificationBar;
+  }
+
+  getNotificationWishlistLinkLocator(): Locator {
+    return this.notificationWishlistLink;
   }
 }

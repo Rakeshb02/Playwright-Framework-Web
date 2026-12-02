@@ -36,7 +36,7 @@ export class WishlistPage extends BasePage {
           await this.check(checkbox, `Remove from wishlist checkbox #${index + 1}`);
         }
         await this.click(this.updateWishlistButton, 'Update wishlist button');
-        await this.emptyWishlistMessage.waitFor({ state: 'visible' });
+        await this.waitForElementState(this.emptyWishlistMessage, 'visible');
       }
     });
   }
@@ -45,7 +45,7 @@ export class WishlistPage extends BasePage {
     if (await this.isElementVisible(this.emptyWishlistMessage)) {
       return [];
     }
-    await this.wishlistRows.first().waitFor({ state: 'visible' });
+    await this.waitForElementState(this.wishlistRows.first(), 'visible');
     const texts = await this.wishlistRows.locator('td.product a').allInnerTexts();
     return texts.map((t) => t.trim());
   }
@@ -54,6 +54,43 @@ export class WishlistPage extends BasePage {
     const row = this.wishlistRows.filter({ hasText: productName }).first();
     const removeCheckbox = row.locator('input[name="removefromcart"]');
     await this.check(removeCheckbox, `Remove checkbox for "${productName}"`);
+  }
+
+  private async checkAddToCartForProduct(productName: string): Promise<void> {
+    const row = this.wishlistRows.filter({ hasText: productName }).first();
+    const addToCartCheckbox = row.locator('input[name="addtocart"]');
+    await this.check(addToCartCheckbox, `Add to cart checkbox for "${productName}"`);
+  }
+
+  async moveProductToCartByName(productName: string): Promise<void> {
+    await test.step(`Move "${productName}" from wishlist to cart`, async () => {
+      await this.checkAddToCartForProduct(productName);
+      await this.click(this.addToCartButton, 'Add to cart button');
+      await this.waitForUrl('/cart');
+    });
+  }
+
+  async moveProductsToCartByNames(productNames: string[]): Promise<void> {
+    await test.step(`Move ${productNames.length} product(s) from wishlist to cart`, async () => {
+      for (const productName of productNames) {
+        await this.checkAddToCartForProduct(productName);
+      }
+      await this.click(this.addToCartButton, 'Add to cart button');
+      await this.waitForUrl('/cart');
+    });
+  }
+
+  async moveAllToCart(): Promise<void> {
+    await test.step('Move all wishlist products to cart', async () => {
+      const checkboxes = await this.addToCartCheckboxes.all();
+      if (checkboxes.length > 0) {
+        for (const [index, checkbox] of checkboxes.entries()) {
+          await this.check(checkbox, `Add to cart checkbox #${index + 1}`);
+        }
+        await this.click(this.addToCartButton, 'Add to cart button');
+        await this.waitForUrl('/cart');
+      }
+    });
   }
 
   async removeProductByName(productName: string): Promise<void> {
@@ -108,5 +145,13 @@ export class WishlistPage extends BasePage {
 
   getAddToCartCheckboxesLocator(): Locator {
     return this.addToCartCheckboxes;
+  }
+
+  getWishlistItemAddToCartCheckboxLocator(productName: string): Locator {
+    return this.getWishlistItemRowLocator(productName).locator('input[name="addtocart"]');
+  }
+
+  getWishlistItemRemoveCheckboxLocator(productName: string): Locator {
+    return this.getWishlistItemRowLocator(productName).locator('input[name="removefromcart"]');
   }
 }
