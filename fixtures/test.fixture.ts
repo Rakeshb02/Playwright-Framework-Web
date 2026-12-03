@@ -7,6 +7,7 @@ import { CatalogPage } from '@pages/catalog.page';
 import { CartPage } from '@pages/cart.page';
 import { CheckoutPage } from '@pages/checkout.page';
 import { WishlistPage } from '@pages/wishlist.page';
+import { GiftCardPage } from '@pages/gift-card.page';
 import { allureDetails, AllureMetadata } from '@utils/allure-helper';
 
 type Pages = {
@@ -17,6 +18,7 @@ type Pages = {
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
   wishlistPage: WishlistPage;
+  giftCardPage: GiftCardPage;
 };
 
 export const test = baseTest.extend<Pages & { autoAllure: void }>({
@@ -79,6 +81,9 @@ export const test = baseTest.extend<Pages & { autoAllure: void }>({
   },
   wishlistPage: async ({ page }, use) => {
     await use(new WishlistPage(page));
+  },
+  giftCardPage: async ({ page }, use) => {
+    await use(new GiftCardPage(page));
   },
 });
 

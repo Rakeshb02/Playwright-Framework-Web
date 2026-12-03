@@ -38,6 +38,11 @@ export class CheckoutPage extends BasePage {
   // Confirm Order
   private readonly confirmOrderBtn: Locator;
 
+  // Accordion Step Headings
+  private readonly checkoutStepHeadings: Locator;
+  private readonly shippingAddressHeading: Locator;
+  private readonly shippingMethodHeading: Locator;
+
   // Success
   private readonly orderSuccessTitle: Locator;
   private readonly orderDetailsList: Locator;
@@ -45,6 +50,11 @@ export class CheckoutPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+
+    // Accordion Step Headings
+    this.checkoutStepHeadings = page.getByRole('heading', { level: 2 });
+    this.shippingAddressHeading = page.getByRole('heading', { level: 2, name: 'Shipping address' });
+    this.shippingMethodHeading = page.getByRole('heading', { level: 2, name: 'Shipping method' });
 
     // Billing
     this.billingSection = page.locator('#opc-billing');
@@ -123,9 +133,13 @@ export class CheckoutPage extends BasePage {
     });
   }
 
-  async selectPaymentMethod(): Promise<void> {
-    await test.step('Select Payment Method (Cash On Delivery)', async () => {
+  async selectPaymentMethod(methodName?: string): Promise<void> {
+    await test.step(`Select Payment Method (${methodName || 'Cash On Delivery'})`, async () => {
       await this.waitForElementState(this.paymentMethodContinueBtn, 'visible', 15000);
+      if (methodName) {
+        const paymentOption = this.page.getByRole('radio', { name: new RegExp(methodName, 'i') }).first();
+        await this.check(paymentOption, `Payment method "${methodName}"`);
+      }
       await this.click(this.paymentMethodContinueBtn, 'Payment Method Continue Button');
       await this.waitForSpinnerToDisappear();
     });
@@ -147,6 +161,28 @@ export class CheckoutPage extends BasePage {
     });
   }
 
+  /**
+   * Executes the 4-step checkout flow for virtual/non-shippable products
+   * (Billing address -> Payment method -> Payment information -> Confirm order),
+   * where Shipping address and Shipping method steps are skipped by the application.
+   */
+  async completeVirtualProductCheckout(
+    billingAddress: BillingAddress,
+    paymentMethod?: string
+  ): Promise<void> {
+    await test.step('Complete Virtual Product Checkout (no shipping steps)', async () => {
+      await this.fillBillingAddress(billingAddress);
+      await this.selectPaymentMethod(paymentMethod);
+      await this.confirmPaymentInfo();
+      await this.confirmOrder();
+    });
+  }
+
+  async getCheckoutStepHeadings(): Promise<string[]> {
+    await this.waitForElementState(this.checkoutStepHeadings.first(), 'visible', 15000);
+    return (await this.checkoutStepHeadings.allInnerTexts()).map((text) => text.trim());
+  }
+
   async getOrderSuccessTitle(): Promise<string> {
     await this.waitForElementState(this.orderSuccessTitle, 'visible', 20000);
     return await this.getElementText(this.orderSuccessTitle);
@@ -158,6 +194,22 @@ export class CheckoutPage extends BasePage {
   }
 
   // --- Locator Accessors for Web-First Assertions ---
+
+  getCheckoutStepHeadingsLocator(): Locator {
+    return this.checkoutStepHeadings;
+  }
+
+  getShippingAddressHeadingLocator(): Locator {
+    return this.shippingAddressHeading;
+  }
+
+  getShippingMethodHeadingLocator(): Locator {
+    return this.shippingMethodHeading;
+  }
+
+  getPaymentMethodContinueButtonLocator(): Locator {
+    return this.paymentMethodContinueBtn;
+  }
 
   getOrderSuccessTitleLocator(): Locator {
     return this.orderSuccessTitle;
