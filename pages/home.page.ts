@@ -76,8 +76,17 @@ export class HomePage extends BasePage {
     );
   }
 
+  private parseQtyText(rawText: string): number {
+    const match = rawText.match(/\d+/);
+    return match ? parseInt(match[0], 10) : 0;
+  }
+
   async getWishlistCountText(): Promise<string> {
     return await this.getElementText(this.wishlistQtyBadge);
+  }
+
+  async getCartCountText(): Promise<string> {
+    return await this.getElementText(this.cartQtyBadge);
   }
 
   async getLoggedInUserEmail(): Promise<string> {
@@ -90,8 +99,12 @@ export class HomePage extends BasePage {
 
   async getCartQuantity(): Promise<number> {
     const rawText = await this.getElementText(this.cartQtyBadge);
-    const match = rawText.match(/\d+/);
-    return match ? parseInt(match[0], 10) : 0;
+    return this.parseQtyText(rawText);
+  }
+
+  async getWishlistQuantity(): Promise<number> {
+    const rawText = await this.getElementText(this.wishlistQtyBadge);
+    return this.parseQtyText(rawText);
   }
 
   async waitForCartQuantity(expectedQty: number, timeoutMs = 10000): Promise<void> {
@@ -105,6 +118,17 @@ export class HomePage extends BasePage {
     );
   }
 
+  async waitForWishlistQuantity(expectedQty: number, timeoutMs = 10000): Promise<void> {
+    await PollHelper.pollCondition(
+      async () => (await this.getWishlistQuantity()) === expectedQty,
+      {
+        timeoutMs,
+        intervalMs: 500,
+        message: `Header wishlist quantity did not reach expected count of ${expectedQty}`,
+      }
+    );
+  }
+
   // --- Locator Accessors for Web-First Assertions ---
 
   getAccountLink(): Locator {
@@ -113,6 +137,14 @@ export class HomePage extends BasePage {
 
   getLogoutLink(): Locator {
     return this.logoutLink;
+  }
+
+  getCartLink(): Locator {
+    return this.cartLink;
+  }
+
+  getCartQtyLocator(): Locator {
+    return this.cartQtyBadge;
   }
 
   getWishlistLink(): Locator {

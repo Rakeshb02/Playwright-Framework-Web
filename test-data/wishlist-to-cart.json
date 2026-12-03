@@ -1,0 +1,54 @@
+{
+  "expectedNotificationText": "The product has been added to your wishlist",
+  "expectedEmptyWishlistMessage": "The wishlist is empty!",
+  "expectedEmptyCartMessage": "Your Shopping Cart is empty!",
+  "expectedEmptyCountText": "(0)",
+  "expectedWishlistPageTitle": "Wishlist",
+  "expectedCartPageTitle": "Shopping cart",
+  "expectedCartUrlPart": "/cart",
+  "scenarios": [
+    {
+      "id": "wishlist_to_cart_single_item",
+      "tags": ["smoke", "regression", "wishlist", "e2e"],
+      "description": "Add a single product to the wishlist, move it to the shopping cart, and delete it from the cart.",
+      "products": [
+        {
+          "name": "Black & White Diamond Heart",
+          "category": "Jewelry",
+          "expectedWishlistCountAfterAdd": "(1)"
+        }
+      ],
+      "moveToCartProducts": ["Black & White Diamond Heart"],
+      "expectedWishlistCountAfterMove": "(0)",
+      "expectedCartCountAfterMove": "(1)",
+      "partialCartRemoval": null,
+      "finalCartRemovalProducts": ["Black & White Diamond Heart"]
+    },
+    {
+      "id": "wishlist_to_cart_multi_item_partial_and_full_delete",
+      "tags": ["regression", "wishlist", "e2e"],
+      "description": "Add multiple products to the wishlist, move them to the shopping cart, delete one item, verify remaining item, and delete remaining items.",
+      "products": [
+        {
+          "name": "Black & White Diamond Heart",
+          "category": "Jewelry",
+          "expectedWishlistCountAfterAdd": "(1)"
+        },
+        {
+          "name": "3rd Album",
+          "category": "Digital downloads",
+          "expectedWishlistCountAfterAdd": "(2)"
+        }
+      ],
+      "moveToCartProducts": ["Black & White Diamond Heart", "3rd Album"],
+      "expectedWishlistCountAfterMove": "(0)",
+      "expectedCartCountAfterMove": "(2)",
+      "partialCartRemoval": {
+        "removeProduct": "Black & White Diamond Heart",
+        "remainingProducts": ["3rd Album"],
+        "expectedCartCountAfterRemoval": "(1)"
+      },
+      "finalCartRemovalProducts": ["3rd Album"]
+    }
+  ]
+}
