@@ -60,9 +60,27 @@ export class CartPage extends BasePage {
     await this.click(this.checkoutButton, 'Checkout button');
   }
 
+  async getOrderTotalText(): Promise<string> {
+    return await this.getElementText(this.orderTotal);
+  }
+
+  async getCartItemText(productName: string): Promise<string> {
+    const row = this.cartRows.filter({ hasText: productName }).first();
+    await this.waitForElementState(row, 'visible');
+    return await this.getElementText(row);
+  }
+
   // --- Locator Accessors for Web-First Assertions ---
 
   getPageTitleLocator(): Locator {
     return this.pageTitle;
+  }
+
+  getOrderTotalLocator(): Locator {
+    return this.orderTotal;
+  }
+
+  getCartRowLocator(productName: string): Locator {
+    return this.cartRows.filter({ hasText: productName }).first();
   }
 }

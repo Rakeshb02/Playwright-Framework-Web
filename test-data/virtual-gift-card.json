@@ -1,0 +1,66 @@
+{
+  "category": "Gift Cards",
+  "addedToCartNotification": "The product has been added to your shopping cart",
+  "expectedCheckoutSteps": [
+    "Billing address",
+    "Payment method",
+    "Payment information",
+    "Confirm order"
+  ],
+  "orderConfirmationMessage": "Your order has been successfully processed!",
+  "orderNumberPrefix": "Order number:",
+  "scenarios": [
+    {
+      "id": "virtual_gift_card_25",
+      "testCaseName": "$25 Virtual Gift Card Order",
+      "tags": ["smoke", "regression", "e2e", "gift-card", "virtual-gift-card", "checkout"],
+      "description": "Authenticated user purchases a $25 Virtual Gift Card with recipient details, skips shipping steps in checkout, and completes order placement.",
+      "product": {
+        "name": "$25 Virtual Gift Card",
+        "unitPrice": "25.00"
+      },
+      "giftCardDetails": {
+        "recipientName": "Alex Morgan",
+        "recipientEmail": "alex.morgan@example.com",
+        "senderName": "Test User",
+        "senderEmail": "test.sender@example.com",
+        "message": "Happy Birthday! Enjoy your gift card."
+      },
+      "billingAddress": {
+        "country": "United States",
+        "state": "California",
+        "city": "San Jose",
+        "address1": "100 Innovation Way",
+        "postalCode": "95112",
+        "phoneNumber": "4085551234"
+      },
+      "paymentMethod": "Cash On Delivery",
+      "expectedCartTotal": "25.00"
+    },
+    {
+      "id": "virtual_gift_card_5",
+      "testCaseName": "$5 Virtual Gift Card Order",
+      "tags": ["regression", "e2e", "gift-card", "virtual-gift-card", "checkout"],
+      "description": "Authenticated user purchases a $5 Virtual Gift Card using prefilled sender details, skips shipping steps in checkout, and completes order placement.",
+      "product": {
+        "name": "$5 Virtual Gift Card",
+        "unitPrice": "5.00"
+      },
+      "giftCardDetails": {
+        "recipientName": "Jamie Lee",
+        "recipientEmail": "jamie.lee@example.com",
+        "message": "Thank you for your help!"
+      },
+      "billingAddress": {
+        "country": "United States",
+        "state": "New York",
+        "city": "New York",
+        "address1": "350 5th Avenue",
+        "postalCode": "10118",
+        "phoneNumber": "2125555678"
+      },
+      "paymentMethod": "Cash On Delivery",
+      "expectedCartTotal": "5.00"
+    }
+  ]
+}
